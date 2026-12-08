@@ -1,0 +1,914 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Filterkaffee-Studie · Hochschule Fulda</title>
+<meta name="claude:search" content="Online-Fragebogen einer Marketingstudie zu gemahlenem Filterkaffee mit Screener-Fragen, einer Free-Card-Sorting-Aufgabe mit 12 Produktkarten und einer Nachbefragung. Mit ?admin öffnet sich eine Auswertungsansicht mit Co-Classification-Heatmaps und dem Vergleich von Human und Silicon Sample.">
+<style>
+:root{color-scheme:light;
+  --bg:#f6f2ec; --paper:#fffdf9; --ink:#2a201b; --muted:#72655c; --line:#e3d9ce;
+  --accent:#6b3e26; --accent-soft:#f0e4d8; --ok:#2f6b45; --warn:#9a4b16; --err:#a2312a;
+  --radius:12px; --shadow:0 1px 2px rgba(42,32,27,.06),0 4px 14px rgba(42,32,27,.06);
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+h1,h2,h3{font-family:Georgia,"Times New Roman",serif;font-weight:600;line-height:1.25;margin:0 0 .6em}
+h1{font-size:1.75rem} h2{font-size:1.35rem} h3{font-size:1.08rem}
+p{margin:0 0 1em}
+.top{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line)}
+.top-inner{max-width:980px;margin:0 auto;padding:.7rem 1.2rem;display:flex;align-items:center;gap:1rem}
+.brandline{font-size:.8rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
+.progress{flex:1;height:6px;background:var(--line);border-radius:99px;overflow:hidden}
+#bar{height:100%;width:0;background:var(--accent);transition:width .3s}
+main{max-width:980px;margin:0 auto;padding:1.6rem 1.2rem 5rem}
+.narrow{max-width:720px;margin:0 auto}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:1.5rem;box-shadow:var(--shadow);margin-bottom:1.2rem}
+.q{padding:1.2rem 0;border-top:1px solid var(--line)}
+.q:first-of-type{border-top:0;padding-top:.2rem}
+.q.missing .qtext{color:var(--err)}
+.qtext{font-weight:600;margin-bottom:.25rem}
+.hint{color:var(--muted);font-size:.9rem;margin-bottom:.6rem}
+.opts{display:grid;gap:.45rem}
+.opt{display:flex;align-items:center;gap:.7rem;padding:.6rem .85rem;border:1px solid var(--line);border-radius:10px;background:#fff;cursor:pointer;user-select:none;transition:border-color .15s,background .15s}
+.opt:hover{border-color:#c9b6a3}
+.opt.sel{border-color:var(--accent);background:var(--accent-soft)}
+.opt .box{width:18px;height:18px;flex:none;border:2px solid #b9a594;border-radius:50%;display:grid;place-items:center}
+.opt.multi .box{border-radius:4px}
+.opt.sel .box{border-color:var(--accent);background:var(--accent)}
+.opt.sel .box::after{content:"";width:6px;height:6px;background:#fff;border-radius:50%}
+.opt.multi.sel .box::after{width:9px;height:5px;background:none;border:2px solid #fff;border-top:0;border-right:0;border-radius:0;transform:rotate(-45deg) translate(1px,-1px)}
+.opt input[type=text]{flex:1;min-width:120px;border:0;border-bottom:1px solid var(--line);background:transparent;font:inherit;padding:.15rem}
+input[type=number],input[type=text].full,textarea{font:inherit;padding:.55rem .7rem;border:1px solid var(--line);border-radius:8px;background:#fff;width:100%}
+input[type=number]{max-width:140px}
+.scale{display:grid;grid-template-columns:repeat(var(--n),1fr);gap:.35rem}
+.scale button{padding:.6rem 0;border:1px solid var(--line);border-radius:8px;background:#fff;font:inherit;cursor:pointer}
+.scale button.sel{background:var(--accent);color:#fff;border-color:var(--accent)}
+.anchors{display:flex;justify-content:space-between;font-size:.82rem;color:var(--muted);margin-top:.3rem;gap:1rem}
+.anchors span:last-child{text-align:right}
+.grid{width:100%;border-collapse:collapse;font-size:.92rem}
+.grid th{font-weight:500;color:var(--muted);font-size:.78rem;padding:.3rem .2rem;text-align:center;vertical-align:bottom}
+.grid td{padding:.45rem .2rem;border-top:1px solid var(--line);text-align:center}
+.grid td.row{text-align:left;padding-right:.8rem}
+.grid tr.missing td.row{color:var(--err)}
+.dot{width:26px;height:26px;border-radius:50%;border:2px solid #b9a594;background:#fff;cursor:pointer}
+.dot.sel{background:var(--accent);border-color:var(--accent)}
+.btns{display:flex;justify-content:flex-end;gap:.6rem;margin-top:1rem;align-items:center}
+.btn{font:inherit;font-weight:600;padding:.75rem 1.4rem;border-radius:10px;border:1px solid var(--accent);background:var(--accent);color:#fff;cursor:pointer}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.ghost{background:transparent;color:var(--accent)}
+.btn.small{padding:.4rem .8rem;font-size:.88rem;font-weight:500}
+.err{color:var(--err);font-size:.92rem;margin-right:auto}
+.note{background:var(--accent-soft);border-radius:10px;padding:.8rem 1rem;font-size:.92rem}
+.consent{display:flex;gap:.7rem;align-items:flex-start;margin-top:1rem}
+.consent input{margin-top:.3rem;width:18px;height:18px}
+/* ---------- Card sorting ---------- */
+.sortwrap{display:grid;grid-template-columns:280px 1fr;gap:1.2rem;align-items:start}
+@media (max-width:760px){.sortwrap{grid-template-columns:1fr}}
+.pile{position:sticky;top:64px;background:var(--paper);border:1px dashed #c9b6a3;border-radius:var(--radius);padding:.8rem;min-height:120px}
+@media (max-width:760px){.pile{position:static}}
+.pile h3,.groups h3{font-family:system-ui,sans-serif;font-size:.8rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:0 0 .6rem}
+.cards{display:grid;gap:.45rem}
+.card{display:flex;gap:.6rem;align-items:center;background:#fff;border:1px solid var(--line);border-radius:10px;padding:.5rem .6rem;cursor:grab;user-select:none;box-shadow:0 1px 2px rgba(0,0,0,.04);touch-action:manipulation}
+.card.sel{outline:3px solid var(--accent);outline-offset:1px}
+.card.dragging{opacity:.4}
+.card img{width:40px;height:52px;object-fit:contain;flex:none}
+.card svg{flex:none}
+.card .cb{font-size:.74rem;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.card .cn{font-weight:600;font-size:.93rem;line-height:1.25}
+.groups{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:.8rem}
+.group{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:.7rem;min-height:150px;display:flex;flex-direction:column;gap:.5rem;transition:border-color .15s,background .15s}
+.group.over,.newgroup.over,.pile.over{border-color:var(--accent);background:var(--accent-soft)}
+.group.target,.newgroup.target{border-color:var(--accent);border-style:solid}
+.group.missing{border-color:var(--err)}
+.ghead{display:flex;gap:.4rem;align-items:center}
+.ghead input{flex:1;font:inherit;font-weight:600;font-size:.92rem;padding:.35rem .5rem;border:1px solid var(--line);border-radius:7px;min-width:0}
+.ghead .x{border:0;background:none;color:var(--muted);cursor:pointer;font-size:1.15rem;line-height:1;padding:.2rem .35rem}
+.gcount{font-size:.78rem;color:var(--muted)}
+.dropzone{flex:1;display:grid;gap:.45rem;align-content:start;min-height:60px;cursor:pointer}
+.newgroup{border:2px dashed #c9b6a3;border-radius:var(--radius);min-height:150px;display:grid;place-items:center;color:var(--muted);text-align:center;padding:1rem;cursor:pointer;font-weight:500}
+.sortbar{position:sticky;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:.7rem 0;margin-top:1rem;z-index:10}
+.status{font-size:.9rem;color:var(--muted)}
+.status b{color:var(--ink)}
+/* ---------- Admin ---------- */
+.kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:.7rem;margin-bottom:1rem}
+.kpi{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:.8rem}
+.kpi .v{font-size:1.6rem;font-weight:700;font-family:Georgia,serif}
+.kpi .l{font-size:.8rem;color:var(--muted)}
+.toolbar{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}
+.toolbar label.file{position:relative;overflow:hidden}
+.toolbar label.file input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.hm{border-collapse:collapse;font-size:.75rem}
+.hm th{font-weight:500;color:var(--muted);padding:2px 4px;white-space:nowrap}
+.hm th.r{text-align:right}
+.hm td{width:38px;height:30px;text-align:center;font-variant-numeric:tabular-nums;border:1px solid var(--paper)}
+.hmwrap{overflow-x:auto}
+.bars{display:grid;gap:.35rem}
+.barrow{display:grid;grid-template-columns:minmax(140px,240px) 1fr 54px;gap:.6rem;align-items:center;font-size:.88rem}
+.bartrack{background:var(--line);border-radius:4px;height:14px;overflow:hidden}
+.barfill{height:100%;background:var(--accent)}
+.barfill.b2{background:#b98a64}
+.barval{text-align:right;font-variant-numeric:tabular-nums}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:1.2rem}
+@media (max-width:860px){.two{grid-template-columns:1fr}}
+.banner{background:#fbe9d6;border:1px solid #e7c49f;color:var(--warn);padding:.6rem .9rem;border-radius:10px;margin-bottom:1rem;font-weight:600}
+table.simple{border-collapse:collapse;width:100%;font-size:.9rem}
+table.simple td,table.simple th{padding:.35rem .5rem;border-bottom:1px solid var(--line);text-align:left}
+.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.85rem}
+.legend{display:flex;gap:.6rem;align-items:center;font-size:.8rem;color:var(--muted);margin-top:.4rem}
+.legend .grad{width:140px;height:10px;border-radius:3px;background:linear-gradient(90deg,#fbf6f0,#6b3e26 60%,#2a1209)}
+</style>
+</head>
+<body>
+<header class="top"><div class="top-inner"><div class="brandline">Hochschule Fulda · Marketingstudie</div><div class="progress"><div id="bar"></div></div></div></header>
+<main id="app"></main>
+
+<script>
+/* =====================================================================
+   KONFIGURATION – hier anpassen
+   ===================================================================== */
+const CONFIG = {
+  STUDY_ID: 'G8_Filterkaffee_WiSe2627',
+  VERSION: '1.0',
+  // URL der Google-Apps-Script-Web-App (siehe Anleitung). Leer = nur lokale Speicherung (Testmodus).
+  ENDPOINT: 'https://script.google.com/macros/s/AKfycbyfZCxGON_mzB-FEAz_pqRpE1Vdq-oh3jOdNBcqhXktqeRQs3_gxigTE5g1Sum-9BJP/exec',
+  CONTACT: 'gruppe8@hs-fulda.de',           // Kontaktadresse für Rückfragen (anpassen)
+  MIN_GROUPS: 2,                             // mind. 2 Gruppen
+  MAX_GROUPS: 11,                            // max. n-1 Gruppen (nicht jedes Produkt einzeln)
+  SPEED_TOTAL_S: 240,                        // Gesamtdauer darunter = Speeder (ungültig)
+  SPEED_SORT_S: 40,                          // Sortierdauer darunter = Sort-Speeder (ungültig)
+  // Produktkarten. image = optionaler Pfad zu einem eigenen Store-Check-Foto (z. B. "img/P01.jpg").
+  PRODUCTS: [
+    {id:'P01', brand:'Melitta',     name:'Auslese Klassisch',          short:'Melitta Klassisch',  variant:'klassisch', decaf:false, image:''},
+    {id:'P02', brand:'Melitta',     name:'Auslese Klassisch-Mild',     short:'Melitta Mild',       variant:'mild',      decaf:false, image:''},
+    {id:'P03', brand:'Melitta',     name:'Harmonie Entkoffeiniert',    short:'Melitta Entkoff.',   variant:'decaf',     decaf:true,  image:''},
+    {id:'P04', brand:'Jacobs',      name:'Krönung Klassisch',          short:'Jacobs Klassisch',   variant:'klassisch', decaf:false, image:''},
+    {id:'P05', brand:'Jacobs',      name:'Krönung Mild',               short:'Jacobs Mild',        variant:'mild',      decaf:false, image:''},
+    {id:'P06', brand:'Jacobs',      name:'Krönung Entkoffeiniert',     short:'Jacobs Entkoff.',    variant:'decaf',     decaf:true,  image:''},
+    {id:'P07', brand:'Dallmayr',    name:'Prodomo',                    short:'Dallmayr Prodomo',   variant:'klassisch', decaf:false, image:''},
+    {id:'P08', brand:'Dallmayr',    name:'Prodomo Naturmild',          short:'Dallmayr Naturmild', variant:'mild',      decaf:false, image:''},
+    {id:'P09', brand:'Dallmayr',    name:'Prodomo Entkoffeiniert',     short:'Dallmayr Entkoff.',  variant:'decaf',     decaf:true,  image:''},
+    {id:'P10', brand:'GUT&GÜNSTIG', name:'Kaffee Klassik',             short:'G&G Klassik',        variant:'klassisch', decaf:false, image:''},
+    {id:'P11', brand:'GUT&GÜNSTIG', name:'Kaffee Mild',                short:'G&G Mild',           variant:'mild',      decaf:false, image:''},
+    {id:'P12', brand:'GUT&GÜNSTIG', name:'Kaffee Gold Entkoffeiniert', short:'G&G Gold Entkoff.',  variant:'decaf',     decaf:true,  image:''}
+  ],
+  // Identischer Instruktionstext für Human Sample UND Silicon Sample (Vergleichbarkeit!)
+  SORT_INSTRUCTION:
+    'Auf den folgenden Karten sehen Sie 12 gemahlene Filterkaffees, wie sie im Supermarkt erhältlich sind. ' +
+    'Bitte sortieren Sie die Produkte in Gruppen – so, wie sie für Sie persönlich zusammengehören. ' +
+    'Produkte, die Sie für ähnlich halten oder die für Sie in dieselbe Kategorie fallen, legen Sie in dieselbe Gruppe. ' +
+    'Es gibt kein Richtig oder Falsch. Sie entscheiden selbst, wie viele Gruppen Sie bilden und wie viele Produkte in einer Gruppe liegen. ' +
+    'Bilden Sie mindestens 2 Gruppen und legen Sie nicht jedes Produkt in eine eigene Gruppe. Jedes Produkt muss genau einer Gruppe zugeordnet werden. ' +
+    'Geben Sie anschließend jeder Gruppe einen kurzen Namen, der beschreibt, was die Produkte darin für Sie verbindet.'
+};
+const STUDY_BRANDS = ['melitta','jacobs','dallmayr','gutguenstig'];
+const LS = {records:'g8fk_records', unsent:'g8fk_unsent', done:'g8fk_done'};
+
+/* =====================================================================
+   Hilfsfunktionen
+   ===================================================================== */
+const $app = document.getElementById('app');
+const params = new URLSearchParams(location.search);
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const rid = () => 'R' + Date.now().toString(36).toUpperCase() + Math.random().toString(36).slice(2, 6).toUpperCase();
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const P = id => CONFIG.PRODUCTS.find(p => p.id === id);
+function h(tag, props = {}, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(props || {})) {
+    if (v == null || v === false) continue;
+    if (k === 'class') e.className = v;
+    else if (k === 'text') e.textContent = v;
+    else if (k === 'html') e.innerHTML = v;
+    else if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
+    else if (k === 'style') e.style.cssText = v;
+    else e.setAttribute(k, v === true ? '' : v);
+  }
+  for (const c of kids.flat()) if (c != null && c !== false) e.append(c.nodeType ? c : document.createTextNode(c));
+  return e;
+}
+function lsGet(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }
+function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+const bagIcon = () => { const s = document.createElementNS('http://www.w3.org/2000/svg','svg'); s.setAttribute('width','30'); s.setAttribute('height','40'); s.setAttribute('viewBox','0 0 30 40'); s.innerHTML = '<path d="M5 4h20l2 6v26a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V10z" fill="#efe5da" stroke="#b9a594" stroke-width="1.5"/><path d="M3 10h24" stroke="#b9a594" stroke-width="1.5"/><ellipse cx="15" cy="23" rx="4" ry="6" fill="none" stroke="#8a6a52" stroke-width="1.5"/><path d="M15 17c-1.5 4 1.5 8 0 12" fill="none" stroke="#8a6a52" stroke-width="1.2"/>'; return s; };
+
+/* =====================================================================
+   Fragebogen-Definition
+   ===================================================================== */
+const O = (v, l, extra = {}) => ({v, l, ...extra});
+const CSI_ITEMS = [ // Walsh, Mitchell & Hennig-Thurau (2001): German Consumer Decision-Making Styles + Produktinvolvement
+  {id:'BC1', f:'Markenbewusstsein', l:'Die teureren Marken sind normalerweise meine Wahl.'},
+  {id:'BC2', f:'Markenbewusstsein', l:'Die bekannten Markenprodukte sind für mich die besten.'},
+  {id:'BC3', f:'Markenbewusstsein', l:'Je höher der Preis eines Produkts, desto besser ist die Qualität.'},
+  {id:'BC4', f:'Markenbewusstsein', l:'Die am meisten beworbenen Marken sind meistens eine sehr gute Wahl.'},
+  {id:'PF1', f:'Perfektionismus',   l:'Im Allgemeinen versuche ich, die insgesamt beste Qualität zu kaufen.'},
+  {id:'PF2', f:'Perfektionismus',   l:'Gute Qualität zu bekommen ist mir sehr wichtig.'},
+  {id:'PF3', f:'Perfektionismus',   l:'Meine Ansprüche an die Produkte, die ich kaufe, sind sehr hoch.'},
+  {id:'VS1', f:'Variety Seeking',   l:'Ich wechsle regelmäßig die Marken, die ich kaufe.'},
+  {id:'VS2', f:'Variety Seeking',   l:'Wenn ich ein Produkt oder eine Marke gefunden habe, die mir gefällt, bleibe ich dabei.', reverse:true},
+  {id:'VS3', f:'Variety Seeking',   l:'Es macht Spaß, etwas Neues und Aufregendes zu kaufen.'},
+  {id:'CO1', f:'Überforderung',     l:'Es gibt so viele Marken zur Auswahl, dass ich oft verwirrt bin.'},
+  {id:'CO2', f:'Überforderung',     l:'Je mehr ich über Produkte erfahre, desto schwerer fällt mir die Wahl des besten.'},
+  {id:'IN1', f:'Kaffee-Involvement', l:'Bei Kaffee kenne ich mich gut aus.'},
+  {id:'IN2', f:'Kaffee-Involvement', l:'Die Wahl des richtigen Kaffees ist mir wichtig.'},
+  {id:'ATT', f:'Aufmerksamkeit',    l:'Bitte wählen Sie bei dieser Aussage „stimme eher nicht zu“ (2) aus.', attention:2}
+];
+const CRITERIA = [
+  O('marke','Marke / Hersteller'),
+  O('geschmack','Geschmack / Röstung / Intensität (z. B. klassisch vs. mild)'),
+  O('koffein','Koffeingehalt (mit vs. ohne Koffein)'),
+  O('preis','Preis / Markenartikel vs. Handelsmarke'),
+  O('qualitaet','Qualität / Image der Produkte'),
+  O('anlass','Verwendungsanlass (z. B. morgens, abends, für Gäste)'),
+  O('gewohnheit','Was ich selbst kaufe vs. nicht kaufe'),
+  O('sonst','Sonstiges', {other:true})
+];
+const brandBought = S => (S.a.D1_kauf6m || []).filter(v => STUDY_BRANDS.includes(v));
+const BRANDLABEL = {melitta:'Melitta', jacobs:'Jacobs', dallmayr:'Dallmayr', gutguenstig:'GUT&GÜNSTIG (EDEKA)'};
+
+const PAGES = [
+  {id:'intro', type:'intro'},
+  {id:'screen1', block:'Screener', title:'Zu Beginn einige Fragen zu Ihrem Einkauf', qs:[
+    {id:'S1_alter', type:'single', text:'Wie alt sind Sie?', opts:[O('u18','unter 18 Jahre'),O('18_24','18–24 Jahre'),O('25_34','25–34 Jahre'),O('35_44','35–44 Jahre'),O('45_54','45–54 Jahre'),O('55_64','55–64 Jahre'),O('65p','65 Jahre oder älter')],
+      out: v => v === 'u18' ? 'Alter unter 18' : null},
+    {id:'S2_einkauf', type:'single', text:'Wie viele der Lebensmitteleinkäufe Ihres Haushalts erledigen Sie selbst?', opts:[O('alle','Alle oder die meisten'),O('haelfte','Etwa die Hälfte'),O('weniger','Weniger als die Hälfte'),O('keine','Keine')],
+      out: v => v === 'keine' ? 'Nicht am Lebensmitteleinkauf beteiligt' : null}
+  ]},
+  {id:'screen2', block:'Screener', title:'Ihr Kaffeekonsum', qs:[
+    {id:'S3_zubereitung', type:'multi', text:'Wie bereiten Sie zu Hause Kaffee zu?', hint:'Mehrfachauswahl möglich', randomize:true, opts:[
+      O('filtermaschine','Filterkaffeemaschine'),O('handfilter','Handfilter / Pour Over'),O('frenchpress','French Press / Stempelkanne'),O('vollautomat','Kaffeevollautomat (ganze Bohnen)'),
+      O('kapsel','Kapsel- oder Padmaschine'),O('siebtraeger','Siebträger / Espressokocher'),O('instant','Instantkaffee'),O('kein','Ich trinke keinen Kaffee', {excl:true, fixed:true})],
+      out: v => v.includes('kein') ? 'Trinkt keinen Kaffee' : null},
+    {id:'S4_filter_freq', type:'single', show: S => !(S.a.S3_zubereitung || []).includes('kein'),
+      text:'Wie oft trinken Sie Filterkaffee – also Kaffee aus gemahlenem Kaffeepulver, z. B. aus der Filtermaschine oder dem Handfilter?',
+      opts:[O('taeglich','Täglich'),O('mehrmals_woche','Mehrmals pro Woche'),O('woche','Etwa einmal pro Woche'),O('mehrmals_monat','2–3-mal im Monat'),O('monat','Etwa einmal im Monat'),O('seltener','Seltener'),O('nie','Nie')],
+      out: v => v === 'nie' ? 'Trinkt nie Filterkaffee' : null}
+  ]},
+  {id:'screen3', block:'Screener', title:'Kauf von Filterkaffee', qs:[
+    {id:'S5_kauf_freq', type:'single', text:'Wie häufig wird in Ihrem Haushalt gemahlener Filterkaffee gekauft?',
+      opts:[O('woche','Mindestens einmal pro Woche'),O('2_3_monat','2–3-mal im Monat'),O('monat','Etwa einmal im Monat'),O('2_3_monate','Alle 2–3 Monate'),O('4_6_monate','Alle 4–6 Monate'),O('seltener','Seltener'),O('nie','Nie')],
+      out: v => (v === 'seltener' || v === 'nie') ? 'Kauft (fast) keinen Filterkaffee' : null},
+    {id:'S6_bekannt', type:'multi', text:'Welche der folgenden Kaffeemarken kennen Sie – zumindest dem Namen nach?', hint:'Mehrfachauswahl möglich', randomize:true, opts:[
+      O('melitta','Melitta'),O('jacobs','Jacobs'),O('dallmayr','Dallmayr'),O('gutguenstig','GUT&GÜNSTIG (EDEKA)'),O('tchibo','Tchibo'),O('eduscho','Eduscho'),O('lavazza','Lavazza'),
+      O('ja','JA! (REWE)'),O('seltenau','Röstwerk Seltenau'),O('onko','Onko'),O('keine','Keine davon', {excl:true, fixed:true})],
+      out: v => v.filter(x => STUDY_BRANDS.includes(x)).length < 2 ? 'Kennt weniger als 2 der Studienmarken' : null}
+  ]},
+  {id:'sortintro', type:'sortintro'},
+  {id:'sort', type:'sort'},
+  {id:'post1', block:'Nach dem Sortieren', title:'Fragen zu Ihrer Sortierung', qs:[
+    {id:'C1_kriterium', type:'single', text:'Nach welchem Kriterium haben Sie die Produkte hauptsächlich gruppiert?', randomize:true, opts:CRITERIA.map(o => o.v === 'sonst' ? {...o, fixed:true} : o)},
+    {id:'C2_weitere', type:'multi', text:'Welche weiteren Kriterien haben beim Sortieren eine Rolle gespielt?', hint:'Mehrfachauswahl möglich', randomize:true,
+      opts:[...CRITERIA.map(o => o.v === 'sonst' ? {...o, fixed:true} : o), O('keine','Keine weiteren Kriterien', {excl:true, fixed:true})]},
+    {id:'C3_schwierigkeit', type:'scale', n:7, text:'Wie leicht oder schwer fiel Ihnen das Sortieren?', anchors:['sehr leicht','sehr schwer']}
+  ]},
+  {id:'post2', block:'Entkoffeinierter Kaffee', title:'Entkoffeinierter Filterkaffee', qs:[
+    {id:'C5_decaf_wahrnehmung', type:'scale', n:7, text:'Wenn Sie an entkoffeinierten Filterkaffee denken: Was trifft für Sie eher zu?',
+      anchors:['Eine Variante der jeweiligen Marke (wie „mild“ oder „klassisch“)','Eine eigenständige Produktkategorie']},
+    {id:'C6_regal', type:'single', text:'Stellen Sie sich vor, Sie möchten im Supermarkt entkoffeinierten Filterkaffee kaufen. Wo würden Sie zuerst suchen?',
+      opts:[O('marke','Im Regal bei der jeweiligen Marke (neben den anderen Sorten dieser Marke)'),O('eigen','In einem eigenen Bereich für entkoffeinierte Kaffees'),O('egal','Ist mir egal / keine Präferenz'),O('weissnicht','Weiß nicht')]},
+    {id:'D4_decaf_freq', type:'single', text:'Wie oft trinken Sie selbst entkoffeinierten Kaffee?',
+      opts:[O('taeglich','Täglich'),O('mehrmals_woche','Mehrmals pro Woche'),O('woche','Etwa einmal pro Woche'),O('mehrmals_monat','Mehrmals im Monat'),O('seltener','Seltener'),O('nie','Nie')]},
+    {id:'D5_decaf_kauf', type:'multi', text:'Welche entkoffeinierten Filterkaffees wurden in Ihrem Haushalt in den letzten 12 Monaten gekauft?', hint:'Mehrfachauswahl möglich', opts:[
+      O('melitta','Melitta (entkoffeiniert)'),O('jacobs','Jacobs (entkoffeiniert)'),O('dallmayr','Dallmayr (entkoffeiniert)'),O('gutguenstig','GUT&GÜNSTIG (entkoffeiniert)'),
+      O('andere','Andere Marke (entkoffeiniert)'),O('keine','Keinen entkoffeinierten Filterkaffee', {excl:true}),O('weissnicht','Weiß nicht', {excl:true})]}
+  ]},
+  {id:'post3', block:'Entkoffeinierter Kaffee', title:'Gründe', qs:[
+    {id:'D6_gruende_pro', type:'multi', show: S => S.a.D4_decaf_freq && S.a.D4_decaf_freq !== 'nie',
+      text:'Aus welchen Gründen trinken Sie entkoffeinierten Kaffee?', hint:'Mehrfachauswahl möglich', randomize:true, opts:[
+      O('abends','Um abends noch Kaffee trinken zu können / besser zu schlafen'),O('gesundheit','Gesundheitliche Gründe (z. B. Blutdruck, Herz)'),O('vertraeglichkeit','Bessere Verträglichkeit (z. B. Magen, Nervosität)'),
+      O('schwanger','Schwangerschaft / Stillzeit'),O('arzt','Ärztliche Empfehlung'),O('geschmack','Geschmack'),O('reduzieren','Um insgesamt weniger Koffein zu mir zu nehmen'),O('sonst','Sonstiges', {other:true, fixed:true})]},
+    {id:'D6_gruende_contra', type:'multi', show: S => S.a.D4_decaf_freq === 'nie',
+      text:'Aus welchen Gründen trinken Sie keinen entkoffeinierten Kaffee?', hint:'Mehrfachauswahl möglich', randomize:true, opts:[
+      O('wirkung','Ich möchte die Wirkung von Koffein'),O('geschmack','Er schmeckt mir schlechter'),O('verfahren','Bedenken wegen des Entkoffeinierungsverfahrens'),
+      O('preis','Er ist mir zu teuer'),O('nichtnoetig','Ich vertrage Koffein gut – kein Bedarf'),O('nienachgedacht','Habe noch nie darüber nachgedacht'),O('sonst','Sonstiges', {other:true, fixed:true})]}
+  ]},
+  {id:'brand1', block:'Marken', title:'Ihr Kaufverhalten', qs:[
+    {id:'D1_kauf6m', type:'multi', text:'Von welchen dieser Marken wurde in Ihrem Haushalt in den letzten 6 Monaten Filterkaffee gekauft?', hint:'Mehrfachauswahl möglich', randomize:true, opts:[
+      O('melitta','Melitta'),O('jacobs','Jacobs'),O('dallmayr','Dallmayr'),O('gutguenstig','GUT&GÜNSTIG (EDEKA)'),O('andere','Andere Marke(n)', {fixed:true}),O('keine','Keine dieser Marken', {excl:true, fixed:true})]},
+    {id:'D2_hauptmarke', type:'single', text:'Welche Filterkaffee-Marke kaufen Sie am häufigsten?', opts:[
+      O('melitta','Melitta'),O('jacobs','Jacobs'),O('dallmayr','Dallmayr'),O('gutguenstig','GUT&GÜNSTIG (EDEKA)'),O('tchibo','Tchibo / Eduscho'),O('handelsmarke_andere','Andere Handelsmarke (z. B. JA!, Aldi-, Lidl-Eigenmarke)'),O('andere','Andere Marke'),O('keine','Keine feste Marke')]},
+    {id:'D7_einkaufsstaette', type:'multi', text:'Wo kaufen Sie Filterkaffee üblicherweise?', hint:'Mehrfachauswahl möglich', opts:[
+      O('supermarkt','Supermarkt (z. B. EDEKA, REWE, Kaufland)'),O('discounter','Discounter (z. B. Aldi, Lidl, Penny, Netto)'),O('drogerie','Drogeriemarkt'),O('online','Online'),O('fach','Kaffee-Fachgeschäft / Rösterei'),O('sonst','Sonstiges', {other:true})]}
+  ]},
+  {id:'brand2', block:'Marken', title:'Zufriedenheit', show: S => brandBought(S).length > 0, qs:[
+    {id:'D3_zufriedenheit', type:'grid', n:7, text:'Wie zufrieden sind Sie insgesamt mit dem Filterkaffee folgender Marken?', anchors:['1 = äußerst unzufrieden','7 = äußerst zufrieden'],
+      rows: S => brandBought(S).map(b => ({id:b, l:BRANDLABEL[b]}))}
+  ]},
+  {id:'csi', block:'Einkaufsstil', title:'Wie kaufen Sie ein?', qs:[
+    {id:'E_csi', type:'grid', n:5, randomize:true, text:'Inwieweit stimmen Sie den folgenden Aussagen zu?', anchors:['1 = stimme überhaupt nicht zu','5 = stimme voll und ganz zu'],
+      rows: () => CSI_ITEMS.map(i => ({id:i.id, l:i.l}))}
+  ]},
+  {id:'demo', block:'Statistik', title:'Abschließend einige Angaben zu Ihrer Person', qs:[
+    {id:'F1_geschlecht', type:'single', text:'Geschlecht', opts:[O('w','weiblich'),O('m','männlich'),O('d','divers'),O('ka','keine Angabe')]},
+    {id:'F2_bildung', type:'single', text:'Ihr höchster Bildungsabschluss', opts:[O('ohne_haupt','Ohne Abschluss / Hauptschulabschluss'),O('mittlere','Realschulabschluss / Mittlere Reife'),O('abitur','(Fach-)Abitur'),O('ausbildung','Abgeschlossene Berufsausbildung'),O('bachelor','Bachelor'),O('master','Master / Diplom / Staatsexamen'),O('promotion','Promotion')]},
+    {id:'F3_beruf', type:'single', text:'Ihre derzeitige Tätigkeit', opts:[O('vollzeit','Berufstätig (Vollzeit)'),O('teilzeit','Berufstätig (Teilzeit)'),O('studium','Studium'),O('ausbildung','Ausbildung / Schule'),O('rente','Rente / Pension'),O('suchend','Arbeitssuchend'),O('haushalt','Hausfrau / Hausmann'),O('sonst','Sonstiges')]},
+    {id:'F4_haushalt', type:'number', min:1, max:15, text:'Wie viele Personen leben – Sie eingeschlossen – in Ihrem Haushalt?'},
+    {id:'F5_kinder', type:'single', text:'Leben Kinder unter 18 Jahren in Ihrem Haushalt?', opts:[O('ja','Ja'),O('nein','Nein')]},
+    {id:'F6_einkommen', type:'single', text:'Monatliches Haushaltsnettoeinkommen', opts:[O('u1500','unter 1.500 €'),O('1500_2499','1.500–2.499 €'),O('2500_3499','2.500–3.499 €'),O('3500_4999','3.500–4.999 €'),O('5000p','5.000 € und mehr'),O('ka','keine Angabe')]},
+    {id:'F7_kommentar', type:'textarea', optional:true, text:'Möchten Sie uns noch etwas mitteilen? (optional)'}
+  ]},
+  {id:'end', type:'end'}
+];
+
+/* =====================================================================
+   Zustand
+   ===================================================================== */
+const S = {
+  respondent_id: rid(),
+  pid: params.get('pid') || params.get('PROLIFIC_PID') || params.get('id') || '',
+  source: params.get('src') || '',
+  test: params.has('test'),
+  study: CONFIG.STUDY_ID, version: CONFIG.VERSION,
+  started_at: null, finished_at: null, status: 'in_progress', screenout_reason: '', screenout_q: '',
+  a: {}, other: {}, orders: {}, page_times: {}, flags: [],
+  sort: null, user_agent: navigator.userAgent, screen: `${window.innerWidth}x${window.innerHeight}`
+};
+let pageIdx = 0, pageStart = Date.now(), lastError = '';
+
+function visiblePages() { return PAGES.filter(p => !p.show || p.show(S)); }
+function setProgress() {
+  const vis = PAGES.length - 1;
+  document.getElementById('bar').style.width = Math.min(100, Math.round(pageIdx / vis * 100)) + '%';
+}
+function go(delta) {
+  S.page_times[PAGES[pageIdx].id] = Math.round((Date.now() - pageStart) / 1000) + (S.page_times[PAGES[pageIdx].id] || 0);
+  let i = pageIdx + delta;
+  while (i < PAGES.length && PAGES[i].show && !PAGES[i].show(S)) i++;
+  pageIdx = i; pageStart = Date.now(); lastError = '';
+  render(); window.scrollTo(0, 0);
+}
+
+/* =====================================================================
+   Rendering Fragebogen
+   ===================================================================== */
+function render(keepScroll) {
+  const y = window.scrollY;
+  $app.innerHTML = ''; setProgress();
+  const pg = PAGES[pageIdx];
+  if (pg.type === 'intro') renderIntro();
+  else if (pg.type === 'sortintro') renderSortIntro();
+  else if (pg.type === 'sort') renderSort();
+  else if (pg.type === 'end') renderEnd();
+  else renderQuestionPage(pg);
+  if (keepScroll) window.scrollTo(0, y);
+}
+
+function renderIntro() {
+  if (!S.test && lsGet(LS.done, false)) {
+    $app.append(h('div', {class:'narrow'}, h('div', {class:'panel'}, h('h1', {text:'Vielen Dank!'}), h('p', {text:'Sie haben bereits an dieser Befragung teilgenommen. Eine erneute Teilnahme ist nicht möglich.'}))));
+    return;
+  }
+  const cb = h('input', {type:'checkbox', id:'consent'});
+  const btn = h('button', {class:'btn', disabled:true, text:'Befragung starten', onclick: () => { S.started_at = new Date().toISOString(); go(1); }});
+  cb.addEventListener('change', () => btn.disabled = !cb.checked);
+  $app.append(h('div', {class:'narrow'}, h('div', {class:'panel'},
+    h('h1', {text:'Wie sortieren Sie Filterkaffee?'}),
+    h('p', {text:'Herzlich willkommen und vielen Dank für Ihr Interesse! Diese Befragung ist Teil eines Forschungsprojekts im Modul „Angewandtes Marketing“ an der Hochschule Fulda. Es geht darum, wie Konsumentinnen und Konsumenten Filterkaffee im Supermarkt wahrnehmen.'}),
+    h('p', {text:'Die Teilnahme dauert etwa 8–10 Minuten. Im Mittelpunkt steht eine kurze Sortieraufgabe mit Produktkarten. Bitte nehmen Sie, wenn möglich, an einem Computer oder Tablet teil.'}),
+    h('div', {class:'note'},
+      h('b', {text:'Datenschutz: '}),
+      'Die Teilnahme ist freiwillig und anonym. Es werden keine Namen, E-Mail- oder IP-Adressen gespeichert. Die Daten werden ausschließlich für dieses Lehr- und Forschungsprojekt ausgewertet und nach Abschluss des Projekts gelöscht. Sie können die Befragung jederzeit ohne Angabe von Gründen abbrechen. Kontakt: ' + CONFIG.CONTACT),
+    h('label', {class:'consent', for:'consent'}, cb, h('span', {text:'Ich bin mindestens 18 Jahre alt, habe die Informationen gelesen und bin mit der Teilnahme sowie der anonymen Auswertung meiner Angaben einverstanden.'})),
+    h('div', {class:'btns'}, btn)
+  )));
+  if (S.test) $app.prepend(h('div', {class:'banner', text:'Testmodus (?test): Antworten werden als Testfälle markiert.'}));
+}
+
+function optionOrder(q) {
+  if (S.orders[q.id]) return S.orders[q.id];
+  let opts = q.opts;
+  if (q.randomize) { const fixed = opts.filter(o => o.fixed), free = opts.filter(o => !o.fixed); opts = [...shuffle(free), ...fixed]; }
+  S.orders[q.id] = opts.map(o => o.v);
+  return S.orders[q.id];
+}
+
+function renderQuestionPage(pg) {
+  const qs = pg.qs.filter(q => !q.show || q.show(S));
+  const panel = h('div', {class:'panel'}, h('h2', {text:pg.title}));
+  qs.forEach(q => panel.append(renderQuestion(q)));
+  const errEl = h('span', {class:'err', text:lastError});
+  panel.append(h('div', {class:'btns'}, errEl, h('button', {class:'btn', text:'Weiter', onclick: () => submitPage(pg)})));
+  $app.append(h('div', {class:'narrow'}, panel));
+}
+
+function renderQuestion(q) {
+  const wrap = h('div', {class:'q' + (q._missing ? ' missing' : ''), 'data-q':q.id});
+  wrap.append(h('div', {class:'qtext', text:q.text}));
+  if (q.hint) wrap.append(h('div', {class:'hint', text:q.hint}));
+  const val = S.a[q.id];
+  if (q.type === 'single' || q.type === 'multi') {
+    const multi = q.type === 'multi';
+    const order = optionOrder(q);
+    const box = h('div', {class:'opts'});
+    order.forEach(v => {
+      const o = q.opts.find(x => x.v === v);
+      const sel = multi ? (val || []).includes(v) : val === v;
+      const row = h('div', {class:'opt' + (multi ? ' multi' : '') + (sel ? ' sel' : ''), role: multi ? 'checkbox' : 'radio', 'aria-checked': sel ? 'true' : 'false', tabindex:'0'},
+        h('span', {class:'box'}), h('span', {text:o.l}));
+      const choose = () => {
+        if (multi) {
+          let arr = (S.a[q.id] || []).slice();
+          if (arr.includes(v)) arr = arr.filter(x => x !== v);
+          else { arr = o.excl ? [v] : arr.filter(x => !q.opts.find(y => y.v === x)?.excl).concat(v); }
+          S.a[q.id] = arr;
+        } else S.a[q.id] = v;
+        q._missing = false; render(true);
+      };
+      row.addEventListener('click', e => { if (e.target.tagName !== 'INPUT') choose(); });
+      row.addEventListener('keydown', e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); choose(); } });
+      if (o.other && sel) {
+        const inp = h('input', {type:'text', placeholder:'bitte angeben', value:S.other[q.id] || ''});
+        inp.addEventListener('input', () => S.other[q.id] = inp.value);
+        row.append(inp);
+      }
+      box.append(row);
+    });
+    wrap.append(box);
+  } else if (q.type === 'scale') {
+    const sc = h('div', {class:'scale', style:`--n:${q.n}`});
+    for (let i = 1; i <= q.n; i++) sc.append(h('button', {type:'button', class: val === i ? 'sel' : '', text:String(i), 'aria-label':`${i} von ${q.n}`, onclick: () => { S.a[q.id] = i; q._missing = false; render(true); }}));
+    wrap.append(sc, h('div', {class:'anchors'}, h('span', {text:q.anchors[0]}), h('span', {text:q.anchors[1]})));
+  } else if (q.type === 'grid') {
+    let rows = q.rows(S);
+    if (q.randomize) { if (!S.orders[q.id]) S.orders[q.id] = shuffle(rows.map(r => r.id)); rows = S.orders[q.id].map(id => rows.find(r => r.id === id)).filter(Boolean); }
+    const v = S.a[q.id] || {};
+    const t = h('table', {class:'grid'});
+    const hr = h('tr', {}, h('th', {}));
+    for (let i = 1; i <= q.n; i++) hr.append(h('th', {text:String(i)}));
+    t.append(hr);
+    rows.forEach(r => {
+      const tr = h('tr', {class: q._missingRows && q._missingRows.includes(r.id) ? 'missing' : ''}, h('td', {class:'row', text:r.l}));
+      for (let i = 1; i <= q.n; i++) tr.append(h('td', {}, h('button', {type:'button', class:'dot' + (v[r.id] === i ? ' sel' : ''), 'aria-label':`${r.l}: ${i}`,
+        onclick: () => { S.a[q.id] = {...(S.a[q.id] || {}), [r.id]: i}; if (q._missingRows) q._missingRows = q._missingRows.filter(x => x !== r.id); render(true); }})));
+      t.append(tr);
+    });
+    wrap.append(h('div', {class:'anchors', style:'margin:0 0 .4rem'}, h('span', {text:q.anchors[0]}), h('span', {text:q.anchors[1]})), t);
+  } else if (q.type === 'number') {
+    const inp = h('input', {type:'number', min:q.min, max:q.max, value: val ?? '', inputmode:'numeric'});
+    inp.addEventListener('input', () => { const n = parseInt(inp.value, 10); S.a[q.id] = isNaN(n) ? undefined : n; });
+    wrap.append(inp);
+  } else if (q.type === 'textarea') {
+    const ta = h('textarea', {rows:3}); ta.value = val || '';
+    ta.addEventListener('input', () => S.a[q.id] = ta.value);
+    wrap.append(ta);
+  }
+  return wrap;
+}
+
+function submitPage(pg) {
+  const qs = pg.qs.filter(q => !q.show || q.show(S));
+  // Antworten ausgeblendeter Fragen entfernen
+  pg.qs.filter(q => q.show && !q.show(S)).forEach(q => delete S.a[q.id]);
+  let ok = true;
+  qs.forEach(q => {
+    q._missing = false; q._missingRows = null;
+    if (q.optional) return;
+    const v = S.a[q.id];
+    if (q.type === 'multi' && (!v || !v.length)) q._missing = true;
+    else if (q.type === 'grid') { const rows = q.rows(S).map(r => r.id).filter(id => !(v && v[id])); if (rows.length) { q._missing = true; q._missingRows = rows; } }
+    else if (q.type === 'number') { if (v == null || v < q.min || v > q.max) q._missing = true; }
+    else if (v == null || v === '') q._missing = true;
+    if (q._missing) ok = false;
+  });
+  if (!ok) { lastError = 'Bitte beantworten Sie alle markierten Fragen.'; render(true); return; }
+  // Screen-out prüfen
+  for (const q of qs) {
+    if (q.out) { const r = q.out(S.a[q.id], S); if (r) return screenOut(r, q.id); }
+  }
+  // Qualitätsmerkmale
+  if (pg.id === 'screen3' && (S.a.S6_bekannt || []).includes('seltenau')) addFlag('overclaim_fake_brand');
+  go(1);
+}
+function addFlag(f) { if (!S.flags.includes(f)) S.flags.push(f); }
+
+/* =====================================================================
+   Free Card Sorting
+   ===================================================================== */
+function renderSortIntro() {
+  $app.append(h('div', {class:'narrow'}, h('div', {class:'panel'},
+    h('h2', {text:'Die Sortieraufgabe'}),
+    h('p', {text:CONFIG.SORT_INSTRUCTION}),
+    h('h3', {text:'So funktioniert es'}),
+    h('ul', {},
+      h('li', {text:'Ziehen Sie eine Karte mit der Maus in eine Gruppe oder auf „Neue Gruppe“.'}),
+      h('li', {text:'Auf Smartphone oder Tablet: Karte antippen (sie wird markiert), dann die gewünschte Gruppe oder „Neue Gruppe“ antippen.'}),
+      h('li', {text:'Sie können Karten jederzeit wieder verschieben oder zurück auf den Stapel legen. Leere Gruppen verschwinden automatisch.'}),
+      h('li', {text:'Zum Schluss geben Sie jeder Gruppe einen kurzen Namen.'})),
+    h('div', {class:'btns'}, h('button', {class:'btn', text:'Zur Sortieraufgabe', onclick: () => go(1)}))
+  )));
+}
+
+let selCard = null, gid = 0;
+function initSort() {
+  const order = shuffle(CONFIG.PRODUCTS.map(p => p.id));
+  S.sort = {card_order: order, pile: order.slice(), groups: [], moves: 0, started: Date.now(), first_move_s: null, log: []};
+}
+function moveCard(cardId, target) {
+  const st = S.sort;
+  st.pile = st.pile.filter(x => x !== cardId);
+  st.groups.forEach(g => g.items = g.items.filter(x => x !== cardId));
+  let to = target;
+  if (target === 'new') { const g = {gid: ++gid, label:'', items:[]}; st.groups.push(g); to = g.gid; }
+  if (target === 'pile') st.pile.push(cardId);
+  else st.groups.find(g => g.gid === to).items.push(cardId);
+  st.groups = st.groups.filter(g => g.items.length);
+  st.moves++;
+  if (st.first_move_s == null) st.first_move_s = Math.round((Date.now() - st.started) / 1000);
+  st.log.push([Math.round((Date.now() - st.started) / 100) / 10, cardId, target === 'pile' ? 'pile' : (target === 'new' ? 'new' : 'g' + to)]);
+  selCard = null; lastError = '';
+  render(true);
+}
+function cardEl(id) {
+  const p = P(id);
+  const c = h('div', {class:'card' + (selCard === id ? ' sel' : ''), draggable:'true', 'data-id':id, tabindex:'0', role:'button', 'aria-label':`${p.brand} ${p.name}`},
+    p.image ? h('img', {src:p.image, alt:''}) : bagIcon(),
+    h('div', {}, h('div', {class:'cb', text:p.brand}), h('div', {class:'cn', text:p.name})));
+  c.addEventListener('dragstart', e => { e.dataTransfer.setData('text/plain', id); e.dataTransfer.effectAllowed = 'move'; c.classList.add('dragging'); });
+  c.addEventListener('dragend', () => c.classList.remove('dragging'));
+  const toggle = e => {
+    e.stopPropagation();
+    if (selCard && selCard !== id) { // ausgewählte Karte in den Container der angetippten Karte verschieben
+      const st = S.sort, g = st.groups.find(g => g.items.includes(id));
+      return moveCard(selCard, g ? g.gid : 'pile');
+    }
+    selCard = selCard === id ? null : id; render(true);
+  };
+  c.addEventListener('click', toggle);
+  c.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(e); } });
+  return c;
+}
+function dropTarget(el, target) {
+  el.addEventListener('dragover', e => { e.preventDefault(); el.classList.add('over'); });
+  el.addEventListener('dragleave', () => el.classList.remove('over'));
+  el.addEventListener('drop', e => { e.preventDefault(); el.classList.remove('over'); const id = e.dataTransfer.getData('text/plain'); if (id) moveCard(id, target); });
+  el.addEventListener('click', () => { if (selCard) moveCard(selCard, target); });
+}
+function renderSort() {
+  if (!S.sort) initSort();
+  const st = S.sort;
+  const pile = h('div', {class:'pile'}, h('h3', {text:`Produktstapel (${st.pile.length})`}));
+  const pc = h('div', {class:'cards'}); st.pile.forEach(id => pc.append(cardEl(id)));
+  if (!st.pile.length) pc.append(h('div', {class:'hint', text:'Alle Produkte sind zugeordnet. Hierher können Sie Karten zurücklegen.'}));
+  pile.append(pc); dropTarget(pile, 'pile');
+
+  const groups = h('div', {class:'groups'});
+  st.groups.forEach((g, i) => {
+    const inp = h('input', {type:'text', placeholder:`Name für Gruppe ${i + 1}`, value:g.label, maxlength:'60', 'aria-label':`Name Gruppe ${i + 1}`});
+    inp.addEventListener('input', () => { g.label = inp.value; if (g.label.trim()) inp.closest('.group')?.classList.remove('missing'); });
+    inp.addEventListener('click', e => e.stopPropagation());
+    const del = h('button', {class:'x', title:'Gruppe auflösen (Karten zurück auf den Stapel)', text:'×', onclick: e => { e.stopPropagation(); st.pile.push(...g.items); st.groups = st.groups.filter(x => x !== g); st.log.push([Math.round((Date.now() - st.started) / 100) / 10, 'dissolve', 'g' + g.gid]); render(true); }});
+    const dz = h('div', {class:'dropzone'}); g.items.forEach(id => dz.append(cardEl(id)));
+    const box = h('div', {class:'group' + (selCard ? ' target' : '') + (g._missing && !g.label.trim() ? ' missing' : '')},
+      h('div', {class:'ghead'}, inp, del), h('div', {class:'gcount', text:`${g.items.length} Produkt${g.items.length === 1 ? '' : 'e'}`}), dz);
+    dropTarget(box, g.gid);
+    groups.append(box);
+  });
+  const ng = h('div', {class:'newgroup' + (selCard ? ' target' : ''), html:'<div><div style="font-size:1.6rem;line-height:1">+</div>Neue Gruppe<br><span style="font-size:.82rem;font-weight:400">Karte hierher ziehen oder antippen</span></div>'});
+  dropTarget(ng, 'new'); groups.append(ng);
+
+  const nG = st.groups.length, nPile = st.pile.length;
+  const bar = h('div', {class:'sortbar'}, h('div', {class:'btns', style:'margin:0'},
+    h('span', {class:'status', html:`Noch auf dem Stapel: <b>${nPile}</b> · Gruppen: <b>${nG}</b>${selCard ? ' · <b>Karte ausgewählt</b> – jetzt Ziel antippen' : ''}`}),
+    h('span', {class:'err', text:lastError, style:'margin-left:1rem'}),
+    h('button', {class:'btn', text:'Sortierung abschließen', onclick: finishSort})));
+
+  $app.append(
+    h('div', {class:'panel', style:'padding:1rem 1.2rem'}, h('h2', {style:'margin-bottom:.3rem', text:'Sortieren Sie die Produkte in Gruppen'}),
+      h('div', {class:'hint', style:'margin:0', text:'Legen Sie zusammen, was für Sie zusammengehört. Anzahl und Größe der Gruppen bestimmen Sie selbst. Jede Gruppe braucht einen Namen.'})),
+    h('div', {class:'sortwrap'}, pile, h('div', {}, h('h3', {style:'font-family:system-ui;font-size:.8rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)', text:'Ihre Gruppen'}), groups)),
+    bar);
+}
+function finishSort() {
+  const st = S.sort;
+  st.groups.forEach(g => g._missing = !g.label.trim());
+  if (st.pile.length) lastError = `Bitte ordnen Sie noch ${st.pile.length} Produkt${st.pile.length === 1 ? '' : 'e'} einer Gruppe zu.`;
+  else if (st.groups.length < CONFIG.MIN_GROUPS) lastError = `Bitte bilden Sie mindestens ${CONFIG.MIN_GROUPS} Gruppen.`;
+  else if (st.groups.length > CONFIG.MAX_GROUPS) lastError = 'Bitte legen Sie nicht jedes Produkt in eine eigene Gruppe – fassen Sie Produkte zusammen.';
+  else if (st.groups.some(g => !g.label.trim())) lastError = 'Bitte geben Sie jeder Gruppe einen Namen.';
+  else lastError = '';
+  if (lastError) { render(true); return; }
+  st.duration_s = Math.round((Date.now() - st.started) / 1000);
+  S.sort_groups = st.groups.map(g => ({label: g.label.trim(), items: g.items.slice().sort()}));
+  if (st.duration_s < CONFIG.SPEED_SORT_S) addFlag('sort_speeder');
+  go(1);
+}
+
+/* =====================================================================
+   Abschluss / Screen-out / Datenversand
+   ===================================================================== */
+function qualityChecks() {
+  const csi = S.a.E_csi || {};
+  if (csi.ATT !== 2) addFlag('attention_fail');
+  const vals = CSI_ITEMS.filter(i => !i.attention).map(i => csi[i.id]);
+  if (vals.length && vals.every(v => v === vals[0])) addFlag('straightlining');
+  const dur = (new Date(S.finished_at) - new Date(S.started_at)) / 1000;
+  S.duration_s = Math.round(dur);
+  if (dur < CONFIG.SPEED_TOTAL_S) addFlag('speeder');
+}
+function buildRecord() {
+  const r = {
+    respondent_id: S.respondent_id, study: S.study, version: S.version, sample: 'human',
+    status: S.status, screenout_reason: S.screenout_reason, screenout_q: S.screenout_q,
+    test: S.test, pid: S.pid, source: S.source, started_at: S.started_at, finished_at: S.finished_at, duration_s: S.duration_s ?? null,
+    flags: S.flags, valid: S.status === 'complete' && !S.flags.some(f => INVALID_FLAGS.includes(f)),
+    answers: S.a, other: S.other, orders: S.orders, page_times: S.page_times,
+    sort_groups: S.sort_groups || null,
+    sort_meta: S.sort ? {card_order: S.sort.card_order, moves: S.sort.moves, duration_s: S.sort.duration_s, first_move_s: S.sort.first_move_s, log: S.sort.log} : null,
+    user_agent: S.user_agent, screen: S.screen
+  };
+  return r;
+}
+const INVALID_FLAGS = ['attention_fail', 'speeder', 'sort_speeder'];
+async function sendRecord(rec) {
+  const all = lsGet(LS.records, []); all.push(rec); lsSet(LS.records, all);
+  if (!CONFIG.ENDPOINT) return 'local';
+  const unsent = lsGet(LS.unsent, []); unsent.push(rec); lsSet(LS.unsent, unsent);
+  return flushUnsent();
+}
+async function flushUnsent() {
+  if (!CONFIG.ENDPOINT) return 'local';
+  let unsent = lsGet(LS.unsent, []), ok = true;
+  for (const rec of unsent.slice()) {
+    try {
+      await fetch(CONFIG.ENDPOINT, {method:'POST', mode:'no-cors', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify(rec)});
+      unsent = unsent.filter(r => r.respondent_id !== rec.respondent_id); lsSet(LS.unsent, unsent);
+    } catch (e) { ok = false; }
+  }
+  return ok ? 'sent' : 'error';
+}
+async function screenOut(reason, qid) {
+  S.status = 'screenout'; S.screenout_reason = reason; S.screenout_q = qid; S.finished_at = new Date().toISOString();
+  pageIdx = PAGES.length - 1; setProgress(); document.getElementById('bar').style.width = '100%';
+  $app.innerHTML = '';
+  $app.append(h('div', {class:'narrow'}, h('div', {class:'panel'},
+    h('h1', {text:'Vielen Dank für Ihr Interesse!'}),
+    h('p', {text:'Für diese Studie suchen wir Personen mit einem bestimmten Einkaufs- und Konsumprofil. Leider passen Ihre Angaben nicht zur gesuchten Zielgruppe, daher ist die Befragung für Sie an dieser Stelle bereits beendet.'}),
+    h('p', {text:'Wir danken Ihnen herzlich für Ihre Zeit!'}))));
+  if (!S.test) lsSet(LS.done, true);
+  await sendRecord(buildRecord());
+}
+async function renderEnd() {
+  document.getElementById('bar').style.width = '100%';
+  if (S.status !== 'complete') {
+    S.status = 'complete'; S.finished_at = new Date().toISOString(); qualityChecks();
+    const msg = h('p', {class:'hint', text:'Ihre Antworten werden übermittelt …'});
+    $app.append(h('div', {class:'narrow'}, h('div', {class:'panel'}, h('h1', {text:'Herzlichen Dank!'}),
+      h('p', {text:'Sie haben die Befragung abgeschlossen. Ihre Antworten helfen uns sehr bei unserem Forschungsprojekt.'}), msg)));
+    if (!S.test) lsSet(LS.done, true);
+    const res = await sendRecord(buildRecord());
+    if (res === 'sent') msg.textContent = 'Ihre Antworten wurden gespeichert. Sie können dieses Fenster jetzt schließen.';
+    else if (res === 'local') msg.textContent = 'Testmodus: Kein Server konfiguriert – die Antworten wurden nur lokal in diesem Browser gespeichert (Auswertung über ?admin).';
+    else { msg.textContent = 'Die Übermittlung ist fehlgeschlagen. Bitte prüfen Sie Ihre Internetverbindung und klicken Sie auf „Erneut senden“.';
+      msg.after(h('button', {class:'btn', text:'Erneut senden', onclick: async e => { const r = await flushUnsent(); if (r === 'sent') { msg.textContent = 'Ihre Antworten wurden gespeichert. Vielen Dank!'; e.target.remove(); } }})); }
+  }
+}
+
+/* =====================================================================
+   AUSWERTUNG (?admin)
+   ===================================================================== */
+const IDS = CONFIG.PRODUCTS.map(p => p.id);
+const PAIRS = []; IDS.forEach((a, i) => IDS.slice(i + 1).forEach(b => PAIRS.push([a, b])));
+const DECAF = Object.freeze(CONFIG.PRODUCTS.filter(p => p.decaf).map(p => p.id));
+const DD_PAIRS = PAIRS.filter(([a, b]) => P(a).decaf && P(b).decaf);
+const DB_PAIRS = PAIRS.filter(([a, b]) => P(a).brand === P(b).brand && (P(a).decaf !== P(b).decaf));
+const BRAND_PAIRS = PAIRS.filter(([a, b]) => P(a).brand === P(b).brand);
+const MILD_PAIRS = PAIRS.filter(([a, b]) => P(a).variant === 'mild' && P(b).variant === 'mild');
+
+function groupMap(groups) { const m = {}; (groups || []).forEach((g, i) => (g.items || []).forEach(id => m[id] = i)); return m; }
+function indices(rec) {
+  const m = groupMap(rec.sort_groups);
+  const share = pairs => pairs.filter(([a, b]) => m[a] != null && m[a] === m[b]).length / pairs.length;
+  const DD = share(DD_PAIRS), DB = share(DB_PAIRS), BR = share(BRAND_PAIRS), MI = share(MILD_PAIRS);
+  const decafGroups = new Set(DECAF.map(id => m[id]));
+  let type;
+  if (decafGroups.size === 1) type = 'Decaf als eigene Kategorie';
+  else if (DECAF.every(id => CONFIG.PRODUCTS.some(p => p.brand === P(id).brand && p.id !== id && m[p.id] === m[id])) && decafGroups.size === DECAF.length) type = 'Decaf als Markenvariante';
+  else type = 'Gemischt / anderes Prinzip';
+  return {DD, DB, DCI: DD - DB, BR, MI, type, n_groups: (rec.sort_groups || []).length};
+}
+function coMatrix(recs) {
+  const n = IDS.length, M = IDS.map(() => Array(n).fill(0));
+  recs.forEach(r => { const m = groupMap(r.sort_groups); IDS.forEach((a, i) => IDS.forEach((b, j) => { if (m[a] != null && m[a] === m[b]) M[i][j]++; })); });
+  return M.map(row => row.map(v => recs.length ? v / recs.length : 0));
+}
+const upper = M => { const v = []; M.forEach((r, i) => r.forEach((x, j) => { if (j > i) v.push(x); })); return v; };
+function pearson(x, y) { const n = x.length, mx = x.reduce((a, b) => a + b) / n, my = y.reduce((a, b) => a + b) / n; let sxy = 0, sx = 0, sy = 0; for (let i = 0; i < n; i++) { sxy += (x[i] - mx) * (y[i] - my); sx += (x[i] - mx) ** 2; sy += (y[i] - my) ** 2; } return sx && sy ? sxy / Math.sqrt(sx * sy) : NaN; }
+const mean = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : NaN;
+const sd = a => { if (a.length < 2) return NaN; const m = mean(a); return Math.sqrt(a.reduce((s, x) => s + (x - m) ** 2, 0) / (a.length - 1)); };
+const f2 = (x, d = 2) => isNaN(x) ? '–' : x.toFixed(d).replace('.', ',');
+const pct = x => isNaN(x) ? '–' : Math.round(x * 100) + ' %';
+function heterogeneity(recs) { // Übereinstimmung jedes Probanden mit der Mehrheitsstruktur (1 = identisch)
+  const M = coMatrix(recs);
+  return recs.map(r => { const m = groupMap(r.sort_groups); let agree = 0; PAIRS.forEach(([a, b]) => { const i = IDS.indexOf(a), j = IDS.indexOf(b); const ind = m[a] === m[b] ? 1 : 0; const maj = M[i][j] >= .5 ? 1 : 0; if (ind === maj) agree++; }); return agree / PAIRS.length; });
+}
+
+let ADM = {human: [], silicon: [], onlyValid: true, noTest: false, demo: false};
+
+function parseCSV(t) { const rows = []; let row = [], f = '', q = false; for (let i = 0; i < t.length; i++) { const c = t[i]; if (q) { if (c === '"') { if (t[i + 1] === '"') { f += '"'; i++; } else q = false; } else f += c; } else if (c === '"') q = true; else if (c === ',') { row.push(f); f = ''; } else if (c === '\n') { row.push(f); rows.push(row); row = []; f = ''; } else if (c !== '\r') f += c; } if (f || row.length) { row.push(f); rows.push(row); } return rows; }
+function parseRecords(text) {
+  text = text.trim(); if (!text) return [];
+  if (text[0] === '[') return JSON.parse(text);
+  if (text[0] === '{') return text.split(/\r?\n/).filter(l => l.trim()).map(l => JSON.parse(l));
+  const rows = parseCSV(text); const hdr = rows[0].map(x => x.trim().toLowerCase()); const ji = hdr.indexOf('json');
+  if (ji < 0) throw new Error('CSV ohne Spalte „json“');
+  return rows.slice(1).filter(r => r[ji]).map(r => JSON.parse(r[ji]));
+}
+function normalizeSilicon(r, i) { // akzeptiert {groups:[...]} oder {sort_groups:[...]}; Items als IDs oder Texte mit „P01“
+  const groups = (r.sort_groups || r.groups || []).map(g => ({label: g.label || g.name || '', items: (g.items || g.products || []).map(x => (String(x).match(/P\d{2}/) || [null])[0]).filter(Boolean)}));
+  return {respondent_id: r.respondent_id || r.custom_id || ('SIL' + (i + 1)), sample:'silicon', status:'complete', valid:true, flags:[], test:false, sort_groups: groups,
+    answers: r.answers || {C1_kriterium: r.main_criterion}, model: r.model || '', persona_source_id: r.persona_source_id || ''};
+}
+function silValid(r) { const ids = r.sort_groups.flatMap(g => g.items); return ids.length === IDS.length && new Set(ids).size === IDS.length && r.sort_groups.length >= 2 && r.sort_groups.length <= CONFIG.MAX_GROUPS; }
+
+function heatmap(M, title) {
+  const t = h('table', {class:'hm'});
+  const hr = h('tr', {}, h('th', {}));
+  IDS.forEach(id => hr.append(h('th', {text:id, title:P(id).short})));
+  t.append(hr);
+  IDS.forEach((a, i) => {
+    const tr = h('tr', {}, h('th', {class:'r', text:P(a).short}));
+    IDS.forEach((b, j) => {
+      const v = M[i][j];
+      const td = h('td', {text: i === j ? '' : Math.round(v * 100), title:`${P(a).short} × ${P(b).short}: ${Math.round(v * 100)} %`});
+      td.style.background = i === j ? '#e9e1d8' : heat(v);
+      td.style.color = v > .5 ? '#fff' : 'var(--ink)';
+      tr.append(td);
+    });
+    t.append(tr);
+  });
+  return h('div', {}, h('h3', {text:title}), h('div', {class:'hmwrap'}, t), h('div', {class:'legend'}, '0 %', h('span', {class:'grad'}), '100 % gemeinsam gruppiert'));
+}
+function heat(v) { // cremeweiß -> espresso
+  const stops = [[251,246,240],[214,176,139],[107,62,38],[42,18,9]], x = Math.max(0, Math.min(1, v)) * (stops.length - 1), i = Math.min(stops.length - 2, Math.floor(x)), f = x - i;
+  const c = stops[i].map((s, k) => Math.round(s + (stops[i + 1][k] - s) * f)); return `rgb(${c})`;
+}
+function bars(items, total, cls = '') {
+  const b = h('div', {class:'bars'});
+  items.forEach(([l, v]) => b.append(h('div', {class:'barrow'}, h('span', {text:l}), h('div', {class:'bartrack'}, h('div', {class:'barfill ' + cls, style:`width:${total ? v / total * 100 : 0}%`})), h('span', {class:'barval', text: total ? Math.round(v / total * 100) + ' %' : '–'}))));
+  return b;
+}
+function countBy(arr) { const m = {}; arr.forEach(x => { if (x == null) return; m[x] = (m[x] || 0) + 1; }); return Object.entries(m).sort((a, b) => b[1] - a[1]); }
+const critLabel = v => (CRITERIA.find(c => c.v === v) || {l: v || '–'}).l;
+
+function filtered(list) { return list.filter(r => r.status === 'complete' && r.sort_groups && (!ADM.onlyValid || r.valid) && (!ADM.noTest || !r.test)); }
+
+function renderAdmin() {
+  document.querySelector('.top').style.display = 'none';
+  $app.style.maxWidth = '1200px'; $app.innerHTML = '';
+  const H = filtered(ADM.human), Sil = ADM.silicon.filter(silValid);
+  const all = ADM.human;
+  $app.append(h('h1', {text:'Auswertung · Free Card Sorting Filterkaffee'}));
+  if (ADM.demo) $app.append(h('div', {class:'banner', text:'SIMULIERTE DEMODATEN – nur zur Veranschaulichung der Auswertung, keine Studienergebnisse.'}));
+
+  // Datenquellen
+  const fileBtn = (label, onload) => { const inp = h('input', {type:'file', accept:'.json,.jsonl,.csv,.txt'}); inp.addEventListener('change', async () => { const f = inp.files[0]; if (!f) return; try { onload(parseRecords(await f.text())); ADM.demo = false; renderAdmin(); } catch (e) { alert('Datei konnte nicht gelesen werden: ' + e.message); } }); return h('label', {class:'btn small ghost file'}, label, inp); };
+  const tb = h('div', {class:'toolbar'},
+    h('button', {class:'btn small ghost', text:`Lokale Daten dieses Browsers (${lsGet(LS.records, []).length})`, onclick: () => { ADM.human = lsGet(LS.records, []); ADM.demo = false; renderAdmin(); }}),
+    fileBtn('Human-Daten laden (CSV aus Google Sheet / JSON)', recs => ADM.human = recs),
+    fileBtn('Silicon-Daten laden (JSON / JSONL)', recs => ADM.silicon = recs.map(normalizeSilicon)),
+    h('button', {class:'btn small ghost', text:'Demodaten simulieren', onclick: () => { ADM.human = simulate(110, 'human'); ADM.silicon = simulate(100, 'silicon'); ADM.demo = true; renderAdmin(); }}));
+  const cbv = h('input', {type:'checkbox'}); cbv.checked = ADM.onlyValid; cbv.addEventListener('change', () => { ADM.onlyValid = cbv.checked; renderAdmin(); });
+  const cbt = h('input', {type:'checkbox'}); cbt.checked = ADM.noTest; cbt.addEventListener('change', () => { ADM.noTest = cbt.checked; renderAdmin(); });
+  $app.append(h('div', {class:'panel'}, h('h3', {text:'Daten'}), tb,
+    h('div', {class:'toolbar', style:'margin-top:.7rem;font-size:.9rem'}, h('label', {}, cbv, ' nur valide Fälle'), h('label', {}, cbt, ' Testfälle ausschließen')),
+    h('div', {class:'toolbar', style:'margin-top:.7rem'},
+      h('button', {class:'btn small', text:'Human-Daten als CSV (eine Zeile je Person)', onclick: () => download('human_flat.csv', flatCSV(filtered(ADM.human)))}),
+      h('button', {class:'btn small', text:'Co-Classification-Matrix (CSV)', onclick: () => download('coclass_human.csv', matrixCSV(coMatrix(H)))}),
+      Sil.length ? h('button', {class:'btn small', text:'Silicon-Matrix (CSV)', onclick: () => download('coclass_silicon.csv', matrixCSV(coMatrix(Sil)))}) : null,
+      h('button', {class:'btn small', text:'Silicon-Sample-Prompts erzeugen (JSONL)', onclick: () => { if (!H.length) return alert('Bitte zuerst Human-Daten laden: Die Personas werden aus den Human-Profilen abgeleitet.'); download('silicon_prompts.jsonl', H.map(siliconPrompt).map(x => JSON.stringify(x)).join('\n')); }}))));
+
+  if (!all.length) { $app.append(h('p', {class:'hint', text:'Noch keine Daten geladen.'})); return; }
+
+  // KPIs
+  const completes = all.filter(r => r.status === 'complete'), so = all.filter(r => r.status === 'screenout');
+  const k = (v, l) => h('div', {class:'kpi'}, h('div', {class:'v', text:String(v)}), h('div', {class:'l', text:l}));
+  $app.append(h('div', {class:'kpis'}, k(all.length, 'Datensätze gesamt'), k(so.length, 'Screen-outs'), k(completes.length, 'Vollständige Interviews'),
+    k(completes.filter(r => r.valid).length, 'davon valide'), k(H.length, 'in Analyse (Human)'), k(Sil.length || '–', 'Silicon (gültig)'),
+    k(f2(median(completes.map(r => r.duration_s).filter(Boolean)) / 60, 1) + ' min', 'Median-Dauer')));
+
+  // Feldsteuerung
+  const flagCounts = countBy(completes.flatMap(r => r.flags || []));
+  const decafUsers = H.filter(r => r.answers && r.answers.D4_decaf_freq && r.answers.D4_decaf_freq !== 'nie').length;
+  $app.append(h('div', {class:'two'},
+    h('div', {class:'panel'}, h('h3', {text:'Screen-out-Gründe'}), so.length ? bars(countBy(so.map(r => r.screenout_reason)), so.length) : h('p', {class:'hint', text:'keine'})),
+    h('div', {class:'panel'}, h('h3', {text:'Qualitätsflags & Quote'}),
+      flagCounts.length ? bars(flagCounts.map(([f, n]) => [f + (INVALID_FLAGS.includes(f) ? ' (ungültig)' : ' (Hinweis)'), n]), completes.length) : h('p', {class:'hint', text:'keine Flags'}),
+      h('p', {class:'hint', style:'margin-top:.8rem', text:`Decaf-Trinker in Analyse: ${decafUsers} von ${H.length} (${pct(decafUsers / H.length)}). Empfehlung: mind. ca. 30 Decaf-Trinker für Subgruppenvergleiche.`}))));
+
+  // Kernergebnisse Leitfrage
+  const IH = H.map(indices), IS = Sil.map(indices);
+  const typeOrder = ['Decaf als Markenvariante', 'Decaf als eigene Kategorie', 'Gemischt / anderes Prinzip'];
+  const typeBars = (I, cls) => bars(typeOrder.map(t => [t, I.filter(x => x.type === t).length]), I.length, cls);
+  const idxTable = h('table', {class:'simple'},
+    h('tr', {}, h('th', {text:'Kennzahl (Anteil gemeinsam gruppierter Paare)'}), h('th', {text:'Human'}), h('th', {text:'Silicon'})),
+    ...[['DD: Decaf × Decaf (6 Paare)', 'DD'], ['DB: Decaf × eigene Marke (8 Paare)', 'DB'], ['DCI = DD − DB (−1 Marke … +1 Kategorie)', 'DCI'], ['Marken-Kohäsion (12 Paare)', 'BR'], ['Mild × Mild (6 Paare)', 'MI'], ['Ø Anzahl Gruppen', 'n_groups']]
+      .map(([l, key]) => h('tr', {}, h('td', {text:l}), h('td', {text: f2(mean(IH.map(x => x[key]))) + ' (SD ' + f2(sd(IH.map(x => x[key]))) + ')'}), h('td', {text: IS.length ? f2(mean(IS.map(x => x[key]))) + ' (SD ' + f2(sd(IS.map(x => x[key]))) + ')' : '–'}))));
+  $app.append(h('div', {class:'panel'}, h('h2', {text:'Leitfrage: Decaf als Markenvariante oder eigene Kategorie?'}),
+    h('div', {class:'two'},
+      h('div', {}, h('h3', {text:'Sortiertypen Human'}), typeBars(IH), IS.length ? h('div', {style:'margin-top:1rem'}, h('h3', {text:'Sortiertypen Silicon'}), typeBars(IS, 'b2')) : null),
+      h('div', {}, idxTable))));
+
+  // Heatmaps
+  const MH = coMatrix(H);
+  const hmPanel = h('div', {class:'panel'}, h('h2', {text:'Co-Classification-Matrizen'}));
+  if (Sil.length) {
+    const MS = coMatrix(Sil), uh = upper(MH), us = upper(MS);
+    const mad = mean(uh.map((v, i) => Math.abs(v - us[i])));
+    const hetH = heterogeneity(H), hetS = heterogeneity(Sil);
+    hmPanel.append(h('div', {class:'kpis'}, k(f2(pearson(uh, us)), 'r (Human vs. Silicon, 66 Paare)'), k(f2(mad), 'Ø abs. Differenz'),
+      k(f2(mean(hetH)) + ' / ' + f2(sd(hetH)), 'Konsens-Übereinst. Human (M/SD)'), k(f2(mean(hetS)) + ' / ' + f2(sd(hetS)), 'Konsens-Übereinst. Silicon (M/SD)')));
+    hmPanel.append(h('div', {class:'two'}, heatmap(MH, `Human (n = ${H.length})`), heatmap(MS, `Silicon (n = ${Sil.length})`)));
+  } else hmPanel.append(heatmap(MH, `Human (n = ${H.length})`));
+  $app.append(hmPanel);
+
+  // Kriterien & explizite Messung
+  const c5 = H.map(r => r.answers?.C5_decaf_wahrnehmung).filter(Boolean);
+  $app.append(h('div', {class:'two'},
+    h('div', {class:'panel'}, h('h3', {text:'Hauptkriterium beim Sortieren (Human)'}), bars(countBy(H.map(r => r.answers?.C1_kriterium)).map(([v, n]) => [critLabel(v), n]), H.length),
+      IS.length && Sil.some(r => r.answers?.C1_kriterium) ? h('div', {style:'margin-top:1rem'}, h('h3', {text:'Hauptkriterium (Silicon)'}), bars(countBy(Sil.map(r => r.answers?.C1_kriterium)).map(([v, n]) => [critLabel(v), n]), Sil.length, 'b2')) : null),
+    h('div', {class:'panel'}, h('h3', {text:'Explizite Wahrnehmung (C5, 1 = Markenvariante … 7 = eigene Kategorie)'}),
+      h('p', {text:`M = ${f2(mean(c5))}, SD = ${f2(sd(c5))}, n = ${c5.length}`}), bars([1,2,3,4,5,6,7].map(v => [String(v), c5.filter(x => x === v).length]), c5.length),
+      h('h3', {style:'margin-top:1rem', text:'Wo wird Decaf im Regal gesucht? (C6)'}),
+      bars(countBy(H.map(r => r.answers?.C6_regal)).map(([v, n]) => [({marke:'Bei der Marke', eigen:'Eigener Decaf-Bereich', egal:'Egal', weissnicht:'Weiß nicht'})[v] || v, n]), H.length))));
+
+  // Gruppennamen
+  const labels = countBy(H.flatMap(r => r.sort_groups.map(g => g.label.trim().toLowerCase())));
+  $app.append(h('div', {class:'panel'}, h('h3', {text:'Häufigste Gruppennamen (Human)'}),
+    h('p', {class:'mono', text: labels.slice(0, 40).map(([l, n]) => `${l} (${n})`).join(' · ')})));
+}
+function median(a) { if (!a.length) return NaN; const s = a.slice().sort((x, y) => x - y), m = Math.floor(s.length / 2); return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; }
+function download(name, text) { const b = new Blob([text], {type:'text/plain;charset=utf-8'}); const a = h('a', {href:URL.createObjectURL(b), download:name}); document.body.append(a); a.click(); a.remove(); }
+function csvCell(v) { v = v == null ? '' : String(v); return /[",;\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
+function matrixCSV(M) { return ['product,' + IDS.join(',')].concat(M.map((r, i) => IDS[i] + ',' + r.map(v => v.toFixed(4)).join(','))).join('\n'); }
+function flatCSV(recs) {
+  const cols = new Set(['respondent_id','sample','status','valid','test','flags','duration_s','sort_duration_s','sort_moves','n_groups','DD','DB','DCI','BR','MI','sort_type']);
+  const rows = recs.map(r => {
+    const o = {respondent_id:r.respondent_id, sample:r.sample, status:r.status, valid:r.valid ? 1 : 0, test:r.test ? 1 : 0, flags:(r.flags || []).join('|'), duration_s:r.duration_s,
+      sort_duration_s:r.sort_meta?.duration_s, sort_moves:r.sort_meta?.moves};
+    const ix = indices(r); Object.assign(o, {n_groups:ix.n_groups, DD:ix.DD.toFixed(3), DB:ix.DB.toFixed(3), DCI:ix.DCI.toFixed(3), BR:ix.BR.toFixed(3), MI:ix.MI.toFixed(3), sort_type:ix.type});
+    for (const [k, v] of Object.entries(r.answers || {})) {
+      if (Array.isArray(v)) o[k] = v.join('|');
+      else if (v && typeof v === 'object') for (const [kk, vv] of Object.entries(v)) o[k + '_' + kk] = vv;
+      else o[k] = v;
+    }
+    for (const [k, v] of Object.entries(r.other || {})) o[k + '_sonst'] = v;
+    const m = groupMap(r.sort_groups); IDS.forEach(id => { o[id + '_gruppe'] = m[id] != null ? m[id] + 1 : ''; o[id + '_label'] = m[id] != null ? r.sort_groups[m[id]].label : ''; });
+    Object.keys(o).forEach(k => cols.add(k));
+    return o;
+  });
+  const C = [...cols];
+  return [C.join(',')].concat(rows.map(o => C.map(c => csvCell(o[c])).join(','))).join('\n');
+}
+
+/* ---------- Silicon Sample: Persona-Prompts aus Human-Profilen ---------- */
+const LBL = qid => { const q = PAGES.flatMap(p => p.qs || []).find(q => q.id === qid); return v => (q?.opts?.find(o => o.v === v) || {l: v}).l; };
+function siliconPrompt(r) {
+  const a = r.answers || {}, L = qid => LBL(qid)(a[qid]);
+  const list = (qid) => (a[qid] || []).map(v => LBL(qid)(v)).join(', ');
+  const persona = [
+    `Alter: ${L('S1_alter')}`, `Geschlecht: ${L('F1_geschlecht')}`, `Bildungsabschluss: ${L('F2_bildung')}`, `Tätigkeit: ${L('F3_beruf')}`,
+    `Haushaltsgröße: ${a.F4_haushalt} Person(en)`, `Kinder unter 18 im Haushalt: ${L('F5_kinder')}`, `Haushaltsnettoeinkommen: ${L('F6_einkommen')}`,
+    `Anteil an den Lebensmitteleinkäufen des Haushalts: ${L('S2_einkauf')}`, `Kaffeezubereitung zu Hause: ${list('S3_zubereitung')}`,
+    `Trinkt Filterkaffee: ${L('S4_filter_freq')}`, `Kauf von gemahlenem Filterkaffee: ${L('S5_kauf_freq')}`,
+    `Am häufigsten gekaufte Marke: ${L('D2_hauptmarke')}`, `Trinkt entkoffeinierten Kaffee: ${L('D4_decaf_freq')}`
+  ].join('\n');
+  const order = shuffle(IDS);
+  const cards = order.map(id => `${id}: ${P(id).brand} ${P(id).name}`).join('\n');
+  const system = 'Sie nehmen als Befragungsperson an einer Online-Marktforschungsstudie in Deutschland teil. Antworten Sie so, wie die unten beschriebene Person realistischerweise antworten würde – mit ihrem Wissen, ihren Gewohnheiten und ihrer Wahrnehmung. Geben Sie ausschließlich gültiges JSON zurück.\n\nPersona:\n' + persona;
+  const user = CONFIG.SORT_INSTRUCTION + '\n\nProduktkarten (in zufälliger Reihenfolge):\n' + cards +
+    `\n\nBilden Sie mindestens ${CONFIG.MIN_GROUPS} und höchstens ${CONFIG.MAX_GROUPS} Gruppen. Jede Produkt-ID muss genau einmal vorkommen.\n` +
+    'Geben Sie außerdem an, nach welchem Kriterium Sie hauptsächlich gruppiert haben (main_criterion), gewählt aus: ' + CRITERIA.map(c => c.v).join(', ') + '.\n' +
+    'Antwortformat:\n{"groups":[{"label":"<Gruppenname>","items":["P01","P02"]}],"main_criterion":"<Kriterium>"}';
+  return {custom_id: 'SIL_' + r.respondent_id, persona_source_id: r.respondent_id, card_order: order, system, user};
+}
+
+/* ---------- Demodaten (Simulation, nur zur Veranschaulichung) ---------- */
+function simulate(n, sample) {
+  const pick = a => a[Math.floor(Math.random() * a.length)];
+  const byBrand = () => ['Melitta','Jacobs','Dallmayr','GUT&GÜNSTIG'].map(b => ({label:b, items:IDS.filter(id => P(id).brand === b)}));
+  const decafCat = () => [{label:'Entkoffeiniert', items:DECAF}, {label:'Klassisch', items:IDS.filter(id => P(id).variant === 'klassisch')}, {label:'Mild', items:IDS.filter(id => P(id).variant === 'mild')}];
+  const decafBrand = () => [{label:'Ohne Koffein', items:DECAF}, ...['Melitta','Jacobs','Dallmayr','GUT&GÜNSTIG'].map(b => ({label:b, items:IDS.filter(id => P(id).brand === b && !P(id).decaf)}))];
+  const plMix = () => [{label:'Markenkaffee', items:IDS.filter(id => P(id).brand !== 'GUT&GÜNSTIG' && !P(id).decaf)}, {label:'Eigenmarke', items:IDS.filter(id => P(id).brand === 'GUT&GÜNSTIG')}, {label:'Entkoffeiniert Marke', items:DECAF.filter(id => P(id).brand !== 'GUT&GÜNSTIG')}];
+  const noisy = () => { const g = [[], [], [], []]; IDS.forEach(id => pick(g).push(id)); return g.filter(x => x.length).map((x, i) => ({label:'Gruppe ' + (i + 1), items:x})); };
+  const w = sample === 'human' ? [[byBrand, .38], [decafCat, .2], [decafBrand, .14], [plMix, .14], [noisy, .14]] : [[byBrand, .3], [decafCat, .45], [decafBrand, .2], [plMix, .05]];
+  const choose = () => { let x = Math.random(); for (const [f, p] of w) { if ((x -= p) <= 0) return f(); } return w[0][0](); };
+  return Array.from({length:n}, (_, i) => {
+    const groups = choose().map(g => ({label:g.label, items:g.items.slice()})).filter(g => g.items.length);
+    const swap = Math.random() < (sample === 'human' ? .35 : .08);
+    if (swap && groups.length > 1) { const g1 = pick(groups), g2 = pick(groups.filter(g => g !== g1)); if (g1.items.length > 1) g2.items = g2.items.concat(g1.items.splice(0, 1)); }
+    const crit = groups[0].label.match(/Melitta|Jacobs|Dallmayr|GUT/) ? 'marke' : groups[0].label.match(/Entkoff|Koffein/) ? 'koffein' : groups[0].label.match(/Marken/) ? 'preis' : pick(['geschmack','qualitaet','marke']);
+    const flags = sample === 'human' && Math.random() < .08 ? [pick(['attention_fail','speeder','straightlining'])] : [];
+    return {respondent_id:(sample === 'human' ? 'DEMO_H' : 'DEMO_S') + (i + 1), sample, status:'complete', test:true, flags, valid:!flags.some(f => INVALID_FLAGS.includes(f)),
+      duration_s: 300 + Math.round(Math.random() * 500), sort_groups: groups.map(g => ({label:g.label, items:g.items.slice()})), sort_meta:{moves:12 + Math.round(Math.random() * 10), duration_s:60 + Math.round(Math.random() * 200)},
+      answers:{C1_kriterium:crit, C5_decaf_wahrnehmung: 1 + Math.floor(Math.random() * 7), C6_regal: pick(['marke','marke','eigen','egal']), D4_decaf_freq: pick(['nie','nie','seltener','woche','taeglich']),
+        S1_alter: pick(['18_24','25_34','35_44','45_54','55_64','65p']), F1_geschlecht: pick(['w','m']), D2_hauptmarke: pick(['melitta','jacobs','dallmayr','gutguenstig','tchibo'])}};
+  });
+}
+
+/* =====================================================================
+   Start
+   ===================================================================== */
+if (params.has('admin')) { ADM.human = lsGet(LS.records, []); renderAdmin(); }
+else { flushUnsent(); render(); }
+</script>
+</body>
+</html>
